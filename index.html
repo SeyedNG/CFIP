@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>زن، زندگی، آزادی | آیپی تمیز</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbfaf8;--ink:#17141a;--mute:#6f6a72;--line:#e6e2e4;--red:#c4122f;--green:#177a4b;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#121015;--ink:#f3eff2;--mute:#a29ba5;--line:#2c2831;--red:#ff4d65;--green:#45c58a;color-scheme:dark}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.7 Vazirmatn,Tahoma,sans-serif;border-top:6px solid;border-image:linear-gradient(to left,var(--green) 33%,#fff 33% 66%,var(--red) 66%) 1}
+main{max-width:600px;margin:auto;padding:0 18px 90px}
+header{position:relative;padding:44px 0 26px}
+h1{font-weight:900;font-size:clamp(3rem,17vw,5.2rem);line-height:1.15}
+h1 span{display:block}
+h1 span:last-child{color:var(--red)}
+header svg{position:absolute;left:-10px;top:24px;width:46%;height:80%;fill:none;stroke:var(--ink);stroke-width:1.3;stroke-linecap:round;opacity:.55;pointer-events:none}
+header svg path:nth-child(3){stroke:var(--red);stroke-width:2.2;opacity:1}
+p{color:var(--mute);font-size:.9rem}
+nav{position:sticky;top:0;z-index:1;background:var(--bg);display:flex;border-bottom:1px solid var(--line)}
+nav button{flex:1;padding:14px 4px;font:600 1rem Vazirmatn,Tahoma,sans-serif;color:var(--mute);background:none;border:0;border-bottom:3px solid transparent}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--red)}
+details{border-bottom:1px solid var(--line)}
+summary{display:flex;gap:10px;padding:15px 2px;font-weight:600;cursor:pointer;list-style:none}
+summary small{margin-inline-start:auto;color:var(--mute);font-weight:400}
+details[open] summary{color:var(--red)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:50px;padding:6px 12px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer;text-align:start}
+.row code{direction:ltr;font-size:.95rem;overflow-wrap:anywhere}
+.row small{color:var(--mute);font-size:.75rem;text-align:end}
+.row.done{background:color-mix(in srgb,var(--green) 16%,transparent)}
+.row{content-visibility:auto;contain-intrinsic-size:auto 50px}
+h2{font-size:1rem;margin:28px 0 4px;color:var(--green)}
+h3{display:flex;justify-content:space-between;align-items:center;font-size:.85rem;border-top:1px solid var(--line)}
+.all{margin:8px 0;padding:8px 16px;border:1px solid var(--ink);border-radius:99px;background:none;color:var(--ink);font:600 .85rem Vazirmatn,Tahoma,sans-serif;cursor:pointer}
+:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 20px;border-radius:99px;white-space:nowrap;opacity:0;pointer-events:none}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg viewBox="0 0 200 220" preserveAspectRatio="none" aria-hidden="true"><path d="M200 20C130 0 110 70 70 80S20 60 0 90"/><path d="M200 45C140 30 130 100 85 112S35 100 8 140"/><path d="M200 70C150 55 140 130 100 140S50 135 25 185"/><path d="M200 95C165 90 160 155 125 170S80 175 65 215"/></svg>
+<h1><span>زن</span><span>زندگی</span><span>آزادی</span></h1>
+<p>کشور را باز کنید و روی آیپی بزنید تا کپی شود.</p>
+<p id="time"></p>
+</header>
+<nav role="tablist"><button role="tab" data-k="cf">آیپی کلودفلر</button><button role="tab" data-k="pip">پراکسی آیپی</button></nav>
+<section id="list"><p>در حال دریافت…</p></section>
+</main>
+<div id="toast" role="status"></div>
+<script>
+const $=(s)=>document.querySelector(s), fa=(n)=>n.toLocaleString('fa-IR');
+let data, timer;
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+async function copy(text,msg,row){
+  try{await navigator.clipboard.writeText(text)}
+  catch{const t=el('textarea',null,text);document.body.append(t);t.select();document.execCommand('copy');t.remove()}
+  row?.classList.add('done');
+  $('#toast').textContent=msg;$('#toast').classList.add('on');
+  clearTimeout(timer);timer=setTimeout(()=>$('#toast').classList.remove('on'),1500);
+}
+function show(k){
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));
+  if(!data)return;
+  $('#list').replaceChildren(...data[k].map(g=>{
+    if(g.head)return el('h2',null,g.head);
+    const count=g.sets.reduce((n,x)=>n+x.rows.length,0);
+    const d=el('details'), s=el('summary',null,(g.flag?g.flag+' ':'')+g.name);
+    s.append(el('small',null,fa(count)+' آیپی'));d.append(s);
+    d.ontoggle=()=>{
+      if(!d.open||d.children.length>1)return;
+      for(const set of g.sets){
+        const h=el('h3',null,set.port?'پورت '+set.port:'');
+        const all=el('button','all','کپی همه');
+        all.onclick=()=>copy(set.rows.map(r=>r[0]).join('\n'),fa(set.rows.length)+' آیپی کپی شد');
+        h.append(all);
+        d.append(h,...set.rows.map(([ip,isp,risk])=>{
+          const r=el('button','row');r.append(el('code',null,ip));
+          if(isp!=null)r.append(el('small',null,isp+' | ریسک '+fa(risk)));
+          r.onclick=()=>copy(ip,'کپی شد',r);return r;
+        }));
+      }
+    };
+    return d;
+  }));
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.k));
+show('cf');
+fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
+  data=j;$('#time').textContent='به‌روزرسانی: '+new Date(j.updated).toLocaleDateString('fa-IR',{dateStyle:'long'});show('cf');
+}).catch(()=>$('#list').replaceChildren(el('p',null,'دریافت فهرست ناموفق بود. صفحه را دوباره باز کنید.')));
+</script>
+</body>
+</html>
